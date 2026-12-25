@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Helios — Prior Authorization Pipeline & Clinical Operations</title>
+  <meta name="description" content="Explore Helios, a demo dashboard template for prior authorization and clinical operations." />
+  <link rel="icon" href="/src/assets/helios.svg" type="image/svg+xml" />
+</head>
+<body class="min-h-screen flex flex-col bg-[#EEF1F6] text-slate-900 selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- TOP STICKY NAVIGATION HEADER -->
+  <header class="sticky top-0 z-30 bg-[#EEF1F6]/90 backdrop-blur-md border-b border-slate-200/70">
+    <div class="max-w-[1640px] mx-auto px-4 sm:px-6 h-[68px] flex items-center justify-between gap-3">
+      <!-- Left: Brand Logo + Pill Nav -->
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Mobile Drawer Button -->
+        <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu"
+          class="lg:hidden w-10 h-10 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-slate-700 hover:text-indigo-600 hover:border-indigo-200 transition shadow-pill">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Custom Helios Brand Mark (1:1 position & proportion to reference circle logo) -->
+        <button id="brand-logo-btn" type="button" data-tooltip="Helios Prior Auth"
+          class="w-10 h-10 rounded-full bg-indigo-600 hover:bg-indigo-700 flex items-center justify-center shadow-sm transition shrink-0 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2">
+          <svg viewBox="0 0 36 36" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M11 10V26M11 18H21M21 10V15.5" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="23.5" cy="23.5" r="3.4" fill="#F59E0B"/>
+          </svg>
+        </button>
+
+        <!-- Desktop Top Pill Navigation Bar -->
+        <nav aria-label="Primary navigation" class="hidden lg:flex items-center bg-white rounded-full p-1 border border-slate-200/70 shadow-pill">
+          <button type="button" data-nav="dashboard" class="nav-pill px-4 py-1.5 rounded-full text-[13px] font-medium transition-all text-slate-600 hover:text-slate-900">Dashboard</button>
+          <button type="button" data-nav="pipeline" class="nav-pill px-4 py-1.5 rounded-full text-[13px] font-medium transition-all bg-indigo-600 text-white shadow-sm">Pipeline</button>
+          <button type="button" data-nav="cases" class="nav-pill px-4 py-1.5 rounded-full text-[13px] font-medium transition-all text-slate-600 hover:text-slate-900">Cases</button>
+          <button type="button" data-nav="payers" class="nav-pill px-4 py-1.5 rounded-full text-[13px] font-medium transition-all text-slate-600 hover:text-slate-900">Payers</button>
+          <button type="button" data-nav="documents" class="nav-pill px-4 py-1.5 rounded-full text-[13px] font-medium transition-all text-slate-600 hover:text-slate-900">Documents</button>
+          <button type="button" data-nav="denials" class="nav-pill px-4 py-1.5 rounded-full text-[13px] font-medium transition-all text-slate-600 hover:text-slate-900">Denials</button>
+          <button type="button" data-nav="analytics" class="nav-pill px-4 py-1.5 rounded-full text-[13px] font-medium transition-all text-slate-600 hover:text-slate-900">Analytics</button>
+        </nav>
+      </div>
+
+      <!-- Right: Global Search + Notifications + Settings + Profile -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <!-- Global Search Pill -->
+        <div class="relative hidden sm:block">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="global-search-input" type="text" placeholder="Search cases, patients, payers"
+            class="w-56 xl:w-72 pl-10 pr-8 py-2 bg-white rounded-full text-[13px] text-slate-800 placeholder-slate-400 border border-slate-200/80 shadow-pill focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition" />
+          <button id="global-search-clear" type="button" aria-label="Clear search"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+          <!-- Live Quick Search Dropdown -->
+          <div id="global-search-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl border border-slate-200 shadow-xl py-2 z-50 max-h-80 overflow-y-auto custom-scroll"></div>
+        </div>
+
+        <!-- Notification Bell -->
+        <div class="relative">
+          <button id="notif-btn" type="button" data-tooltip="Notifications" aria-label="Notifications"
+            class="w-10 h-10 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-indigo-600 hover:border-indigo-200 transition shadow-pill relative">
+            <i data-lucide="bell" class="w-[18px] h-[18px]"></i>
+            <span id="notif-badge" class="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white"></span>
+          </button>
+          <!-- Notification Dropdown -->
+          <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl border border-slate-200 shadow-xl z-50 overflow-hidden modal-panel">
+            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-semibold text-slate-900">Notifications</h3>
+                <span id="notif-unread-pill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700">3 new</span>
+              </div>
+              <button id="mark-all-read-btn" type="button" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">Mark all read</button>
+            </div>
+            <div id="notif-list" class="divide-y divide-slate-100 max-h-80 overflow-y-auto custom-scroll"></div>
+          </div>
+        </div>
+
+        <!-- Settings Gear -->
+        <button id="settings-btn" type="button" data-tooltip="Workspace settings" aria-label="Settings"
+          class="w-10 h-10 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-indigo-600 hover:border-indigo-200 transition shadow-pill">
+          <i data-lucide="settings" class="w-[18px] h-[18px]"></i>
+        </button>
+
+        <!-- Profile Pill -->
+        <div class="relative">
+          <button id="profile-btn" type="button"
+            class="flex items-center gap-2 bg-white border border-slate-200/80 hover:border-indigo-200 rounded-full pl-1.5 pr-3 py-1 shadow-pill transition">
+            <div class="relative">
+              <img src="/src/assets/profile-avatar.webp" alt="" width="28" height="28"
+                class="w-7 h-7 rounded-full object-cover border border-slate-200" />
+              <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+            </div>
+            <span class="text-[13px] font-medium text-slate-800 hidden sm:inline">Nadia</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+          </button>
+          <!-- Profile Dropdown -->
+          <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl border border-slate-200 shadow-xl py-2 z-50 modal-panel">
+            <div class="px-4 py-2.5 border-b border-slate-100">
+              <p class="text-sm font-semibold text-slate-900">Nadia Kusuma</p>
+              <p class="text-xs text-slate-500">Prior Auth Director · Helios</p>
+            </div>
+            <button id="profile-settings-action" type="button" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-slate-400"></i> Workspace Preferences
+            </button>
+            <button id="profile-export-action" type="button" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+              <i data-lucide="download" class="w-4 h-4 text-slate-400"></i> Export Pipeline JSON
+            </button>
+            <button id="profile-reset-action" type="button" class="w-full px-4 py-2 text-left text-xs font-medium text-amber-700 hover:bg-amber-50 flex items-center gap-2.5">
+              <i data-lucide="rotate-ccw" class="w-4 h-4 text-amber-500"></i> Reset Demo Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE NAVIGATION DRAWER -->
+  <div id="mobile-drawer-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] lg:hidden">
+    <div id="mobile-drawer" class="w-72 max-w-[85vw] h-full bg-white shadow-2xl p-5 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-indigo-600 flex items-center justify-center">
+              <svg viewBox="0 0 36 36" class="w-5 h-5" fill="none"><path d="M11 10V26M11 18H21M21 10V15.5" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="23.5" cy="23.5" r="3.4" fill="#F59E0B"/></svg>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-slate-900 leading-tight">Helios</p>
+              <p class="text-[11px] text-slate-500">Prior Authorization</p>
+            </div>
+          </div>
+          <button id="mobile-drawer-close" type="button" aria-label="Close menu" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="mb-4">
+          <input id="mobile-search-input" type="text" placeholder="Search cases, patients..." class="w-full px-3.5 py-2 bg-slate-100 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        </div>
+        <div class="space-y-1">
+          <button type="button" data-nav="dashboard" class="mobile-nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 flex items-center gap-3"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard</button>
+          <button type="button" data-nav="pipeline" class="mobile-nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium bg-indigo-600 text-white flex items-center gap-3"><i data-lucide="kanban" class="w-4 h-4"></i> Pipeline</button>
+          <button type="button" data-nav="cases" class="mobile-nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 flex items-center gap-3"><i data-lucide="briefcase-medical" class="w-4 h-4"></i> Cases</button>
+          <button type="button" data-nav="payers" class="mobile-nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 flex items-center gap-3"><i data-lucide="building-2" class="w-4 h-4"></i> Payers</button>
+          <button type="button" data-nav="documents" class="mobile-nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 flex items-center gap-3"><i data-lucide="file-text" class="w-4 h-4"></i> Documents</button>
+          <button type="button" data-nav="denials" class="mobile-nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 flex items-center gap-3"><i data-lucide="shield-alert" class="w-4 h-4"></i> Denials</button>
+          <button type="button" data-nav="analytics" class="mobile-nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 flex items-center gap-3"><i data-lucide="bar-chart-3" class="w-4 h-4"></i> Analytics</button>
+        </div>
+      </div>
+      <div class="pt-4 border-t border-slate-100 text-[11px] text-slate-400">
+        © 2026 Helios Health Systems
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE CONTAINER -->
+  <main class="flex-1 max-w-[1640px] w-full mx-auto px-4 sm:px-6 pt-4 pb-8">
+    <!-- Page Header Row (Matches 1:1 Screenshot Title + Subtitle + Segmented Toggle + Primary CTA) -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-4">
+      <div>
+        <div id="page-breadcrumb" class="hidden text-[11px] font-medium text-indigo-600 mb-0.5 flex items-center gap-1.5">
+          <span>Helios</span><span>/</span><span id="breadcrumb-current">Pipeline</span>
+        </div>
+        <h1 id="page-title" class="text-[26px] sm:text-[29px] font-semibold tracking-tight text-slate-900 leading-tight">
+          Authorization Pipeline
+        </h1>
+        <p id="page-subtitle" class="text-[13px] text-slate-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
+          <span id="header-active-count" class="font-medium text-slate-700">128</span> active cases
+          <span class="text-slate-300">•</span>
+          <span id="header-total-value" class="font-medium text-slate-700">$1.24M</span> in requested services
+        </p>
+      </div>
+
+      <!-- Right Controls: Board/List/Calendar Switcher + Primary CTA -->
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <div id="pipeline-view-switcher" class="inline-flex items-center bg-white rounded-full p-1 border border-slate-200/80 shadow-pill">
+          <button type="button" data-pview="board" class="pview-btn px-4 py-1.5 rounded-full text-[13px] font-medium transition-all bg-indigo-600 text-white shadow-sm">Board</button>
+          <button type="button" data-pview="list" class="pview-btn px-4 py-1.5 rounded-full text-[13px] font-medium transition-all text-slate-600 hover:text-slate-900">List</button>
+          <button type="button" data-pview="calendar" class="pview-btn px-4 py-1.5 rounded-full text-[13px] font-medium transition-all text-slate-600 hover:text-slate-900">Calendar</button>
+        </div>
+
+        <button id="primary-cta-btn" type="button"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-[13px] font-medium shadow-sm transition-all">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span id="primary-cta-label">New Authorization</span>
+        </button>
+      </div>
+    </div>
+
+      <p class="mb-3 text-xs text-slate-600">Demo workspace · Use fictional information only.</p>
+    <noscript><p class="mb-3 text-sm text-slate-800">Enable JavaScript to explore the Authorization Pipeline.</p></noscript>
+
+  <!-- DYNAMIC VIEW SHELL -->
+    <section id="view-root" class="bg-white rounded-[24px] border border-slate-200/75 shadow-shell p-4 sm:p-5 animate-enter">
+      <!-- Content injected dynamically per active navigation tab -->
+    </section>
+  </main>
+
+  <!-- SLIDE-OVER DETAIL DRAWER -->
+  <div id="detail-drawer-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-[2px] flex justify-end">
+    <div id="detail-drawer" class="drawer-panel w-full max-w-lg bg-white h-full shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <span id="drawer-kicker" class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600">Authorization Detail</span>
+          <h2 id="drawer-title" class="text-lg font-semibold text-slate-900 mt-0.5">MRI · Lumbar Spine</h2>
+        </div>
+        <button id="drawer-close-btn" type="button" aria-label="Close detail drawer"
+          class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="drawer-body" class="flex-1 overflow-y-auto custom-scroll p-6 space-y-5"></div>
+      <div id="drawer-footer" class="px-6 py-4 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-3 shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- UNIVERSAL CRUD MODAL -->
+  <div id="crud-modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div id="crud-modal" class="modal-panel bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <h2 id="crud-modal-title" class="text-base font-semibold text-slate-900">New Authorization</h2>
+        <button id="crud-modal-close" type="button" aria-label="Close modal"
+          class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="crud-modal-form" class="flex-1 overflow-y-auto custom-scroll p-6 space-y-4" novalidate></form>
+      <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/70 flex items-center justify-end gap-2.5 shrink-0">
+        <button id="crud-modal-cancel" type="button" class="px-4 py-2 rounded-full text-xs font-medium text-slate-600 hover:bg-slate-200/70 transition">Cancel</button>
+        <button id="crud-modal-submit" type="button" class="px-5 py-2 rounded-full text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM DELETE / RESET MODAL -->
+  <div id="confirm-modal-overlay" class="hidden fixed inset-0 z-[60] bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="modal-panel bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-6">
+      <div class="w-11 h-11 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
+        <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+      </div>
+      <h3 id="confirm-modal-title" class="text-base font-semibold text-slate-900">Confirm Deletion</h3>
+      <p id="confirm-modal-message" class="text-xs text-slate-500 mt-1.5 leading-relaxed">Are you sure you want to remove this record? This action updates all metrics immediately.</p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button id="confirm-cancel-btn" type="button" class="px-4 py-2 rounded-full text-xs font-medium text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+        <button id="confirm-ok-btn" type="button" class="px-4 py-2 rounded-full text-xs font-medium bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="modal-panel bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-900">Workspace Settings</h3>
+        <button id="settings-close-btn" type="button" aria-label="Close settings" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+          <div>
+            <p class="text-xs font-semibold text-slate-800">Compact Kanban Density</p>
+            <p class="text-[11px] text-slate-500">Tighter card padding for high-volume queues</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input id="setting-compact-toggle" type="checkbox" class="sr-only peer" />
+            <div class="w-10 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:bg-indigo-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+          </label>
+        </div>
+        <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+          <div>
+            <p class="text-xs font-semibold text-slate-800">Auto-Highlight Urgent Cases</p>
+            <p class="text-[11px] text-slate-500">Pulse border on cases due within 48 hours</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input id="setting-urgent-toggle" type="checkbox" checked class="sr-only peer" />
+            <div class="w-10 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:bg-indigo-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+          </label>
+        </div>
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-800">Reset Local Dataset</p>
+            <p class="text-[11px] text-slate-500">Restore the fictional Helios records</p>
+          </div>
+          <button id="settings-reset-btn" type="button" class="px-3.5 py-2 rounded-full text-xs font-medium bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 transition">
+            Reset Demo Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION STACK -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
